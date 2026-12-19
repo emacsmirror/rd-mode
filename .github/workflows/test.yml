@@ -6,10 +6,10 @@ jobs:
       fail-fast: false
       matrix:
         ruby-version:
-          - "3.2"
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
         include:
           - ruby-version: "ruby-head"
             continue-on-error: true
