@@ -1,7 +1,7 @@
-;;; rd-mode.el --- Major mode for RD editing
+;;; rd-mode.el --- Major mode for RD editing  -*- lexical-binding: t; -*-
 ;;;
 ;;; NOTE: experimental.
-;;; $Lastupdate: 2018-08-19 23:51:49$
+;;; $Lastupdate: 2026-12-19 16:42:11$
 
 ;; Copyright (C) 1999-2018 Koji Arai, Toshiro Kuwabara, Youhei SASAKI
 
@@ -78,10 +78,7 @@
   (setq paragraph-start "=+\\|\\++\\|[ \t\n\^L]")
   (make-local-variable 'require-final-newline)
   (setq require-final-newline t)
-  (make-local-variable 'font-lock-defaults)
-  (setq font-lock-defaults '((rd-font-lock-keywords) t nil))
-  (make-local-variable 'font-lock-keywords)
-  (setq font-lock-keywords rd-font-lock-keywords)
+  (setq-local font-lock-defaults '((rd-font-lock-keywords) t nil))
   (make-local-variable 'outline-regexp)
   (setq outline-regexp "^\\(=+\\)")
   (outline-minor-mode t)
@@ -387,7 +384,7 @@
 
 (defun rd-insert-buffer-as-verbatim (buf)
   (interactive "bInsert buffer (verb): ")
-  (insert-buffer buf)
+  (insert-buffer-substring buf)
   (rd-cite-region (point)(mark)))
 
 
@@ -426,7 +423,7 @@
   )
 
 (defun rd-imenu-create-index ()
-  (let ((root '(nil . nil))
+  (let ((root (cons nil nil))
         cur-alist
         (cur-level 0)
         (pattern "^\\(=+\\|---\\)[ \t\v\f]*\\(.*?\\)[ \t\v\f]*$")
@@ -447,7 +444,7 @@
           (setcdr cur-alist alist)
           (setq cur-alist alist))
          ((< cur-level level)		; first child
-          (dotimes (i (- level cur-level 1))
+          (dotimes (_i (- level cur-level 1))
             (setq alist (list (cons empty-heading alist))))
           (if cur-alist
               (let* ((parent (car cur-alist))
@@ -458,7 +455,7 @@
                 cur-level level))
          (t				; new sibling of an ancestor
           (let ((sibling-alist (last (cdr root))))
-            (dotimes (i (1- level))
+            (dotimes (_i (1- level))
               (setq sibling-alist (last (cdar sibling-alist))))
             (setcdr sibling-alist alist)
             (setq cur-alist alist
